@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Judo Care System (iPad Pro/mini 1080p)</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --panel-bg: rgba(22, 26, 35, 0.9);
+            --accent-color: #00e5ff;
+            --accent-hover: #00b4cc;
+            --danger-color: #ff3366;
+            --text-color: #ffffff;
+            --text-muted: #8892b0;
+            --btn-bg: #1f2833;
+            --btn-border: #45f3ff33;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ヘッダー */
+        header {
+            height: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            background: rgba(11, 12, 16, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo::before {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--danger-color);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--danger-color);
+        }
+
+        .status {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 16px;
+        }
+
+        /* メインビデオエリア */
+        main {
+            flex: 1;
+            position: relative;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #delayedVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* リアルタイム小画面（PIP風） */
+        #liveContainer {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            width: 240px;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            background: #000;
+            z-index: 5;
+        }
+
+        #liveVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .live-label {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: rgba(255, 0, 0, 0.85);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* コントロールパネル */
+        .controls-container {
+            background: var(--panel-bg);
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        /* タイムライン */
+        .timeline-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .time-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: #2a3442;
+            outline: none;
+        }
+
+        .time-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 0 6px var(--accent-color);
+        }
+
+        /* ボタン群 */
+        .btn-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        button {
+            background: var(--btn-bg);
+            color: var(--text-color);
+            border: 1px solid var(--btn-border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 44px;
+            transition: all 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            background: rgba(0, 229, 255, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        button.primary {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+        }
+
+        button.primary:active {
+            background: var(--accent-hover);
+        }
+
+        button.danger {
+            background: var(--danger-color);
+            border: none;
+        }
+
+        button.active {
+            background: rgba(0, 229, 255, 0.2);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .delay-indicator {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--accent-color);
+            background: rgba(0, 229, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+
+        /* 初期化案内 */
+        #setupOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            gap: 20px;
+        }
+
+        #setupOverlay h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        #setupOverlay p {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            max-width: 320px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="setupOverlay">
+        <h2>柔道ケアシステム (遅延再生)</h2>
+        <p>高画質1080p・10分循環バッファ<br>iPadのカメラ・マイク使用許可が必要です</p>
+        <button class="primary" id="startBtn" style="font-size: 16px; padding: 14px 28px;">カメラ起動・開始</button>
+    </div>
+
+    <header>
+        <div class="logo">JUDO CARE SYSTEM</div>
+        <div class="status">
+            <span id="memStatus">メモリ: 安定</span>
+            <span id="bufferStatus">バッファ: 0分</span>
+            <span id="fpsStatus">1080p 30fps</span>
+        </div>
+    </header>
+
+    <main>
+        <video id="delayedVideo" playsinline muted></video>
+        <div id="liveContainer">
+            <span class="live-label">LIVE（リアルタイム）</span>
+            <video id="liveVideo" playsinline autoplay muted></video>
+        </div>
+    </main>
+
+    <div class="controls-container">
+        <!-- タイムライン -->
+        <div class="timeline-box">
+            <span id="currentTime">00:00</span>
+            <input type="range" id="timeSlider" class="time-slider" min="0" max="100" value="0">
+            <span id="totalTime">00:00</span>
+        </div>
+
+        <!-- コントロールボタン -->
+        <div class="btn-row">
+            <div class="btn-group">
+                <button id="delayPreset5" class="active">5秒遅延</button>
+                <button id="delayPreset10">10秒遅延</button>
+                <span class="delay-indicator" id="currentDelayLabel">遅延: 5.0秒</span>
+            </div>
+
+            <div class="btn-group">
+                <button id="btnPrev30" title="30秒戻る">-30秒</button>
+                <button id="btnPrev5" title="5秒戻る">-5秒</button>
+                <button id="btnStepPrev" title="1コマ戻る">◀ 1コマ</button>
+                <button id="btnPlayPause" class="primary" title="再生/一時停止">一時停止</button>
+                <button id="btnStepNext" title="1コマ進む">1コマ ▶</button>
+                <button id="btnNext5" title="5秒進む">+5秒</button>
+                <button id="btnLive" class="danger" title="現在の遅延位置に戻る">遅延位置に戻る</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BUFFER_MAX_MINUTES = 10; // iPadメモリ80%リミット（高画質1080p：約350MB〜400MB）
+        const CHUNK_DURATION_MS = 1000; // 1秒ごとにチャンク作成
+        const MAX_CHUNKS = BUFFER_MAX_MINUTES * 60; // 10分分 = 600個
+
+        let mediaRecorder = null;
+        let stream = null;
+        let chunks = []; // { blob, url, timestamp } の循環バッファ
+        let delaySeconds = 5;
+        let isPaused = false;
+        let liveOffsetTime = 0; // 最新時刻からのオフセット
+        let playbackInterval = null;
+
+        const liveVideo = document.getElementById('liveVideo');
+        const delayedVideo = document.getElementById('delayedVideo');
+        const startBtn = document.getElementById('startBtn');
+        const setupOverlay = document.getElementById('setupOverlay');
+        const btnPlayPause = document.getElementById('btnPlayPause');
+        const btnStepPrev = document.getElementById('btnStepPrev');
+        const btnStepNext = document.getElementById('btnStepNext');
+        const btnPrev5 = document.getElementById('btnPrev5');
+        const btnNext5 = document.getElementById('btnNext5');
+        const btnPrev30 = document.getElementById('btnPrev30');
+        const btnLive = document.getElementById('btnLive');
+        const timeSlider = document.getElementById('timeSlider');
+        const bufferStatus = document.getElementById('bufferStatus');
+        const currentDelayLabel = document.getElementById('currentDelayLabel');
+
+        startBtn.addEventListener('click', async () => {
+            try {
+                // 1080p 高画質設定
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 },
+                        frameRate: { ideal: 30 },
+                        facingMode: "environment" // 背面カメラ優先
+                    },
+                    audio: false
+                });
+
+                liveVideo.srcObject = stream;
+                setupOverlay.style.display = 'none';
+
+                startRecording();
+            } catch (err) {
+                alert("カメラの起動に失敗しました。設定からカメラ許可を確認してください: " + err.message);
+            }
+        });
+
+        function startRecording() {
+            const options = { mimeType: 'video/mp4;codecs=avc1' };
+            try {
+                mediaRecorder = new MediaRecorder(stream, options);
+            } catch (e) {
+                mediaRecorder = new MediaRecorder(stream); // フォールバック
+            }
+
+            mediaRecorder.ondataavailable = async (e) => {
+                if (e.data && e.data.size > 0) {
+                    const now = Date.now();
+                    const url = URL.createObjectURL(e.data);
+                    
+                    chunks.push({
+                        blob: e.data,
+                        url: url,
+                        timestamp: now
+                    });
+
+                    // 10分（MAX_CHUNKS）を超えた古いデータを破棄してメモリ解放
+                    if (chunks.length > MAX_CHUNKS) {
+                        const removed = chunks.shift();
+                        URL.revokeObjectURL(removed.url); // メモリの即時解放
+                    }
+
+                    updateStatus();
+                    managePlayback();
+                }
+            };
+
+            mediaRecorder.start(CHUNK_DURATION_MS);
+        }
+
+        function updateStatus() {
+            const currentDurationMin = (chunks.length / 60).toFixed(1);
+            bufferStatus.textContent = `バッファ: ${currentDurationMin}分 / ${BUFFER_MAX_MINUTES}分`;
+            
+            // タイムラインの更新
+            timeSlider.max = Math.max(0, chunks.length - 1);
+            if (!isPaused) {
+                const targetIdx = Math.max(0, chunks.length - 1 - delaySeconds);
+                timeSlider.value = targetIdx;
+            }
+        }
+
+        function managePlayback() {
+            if (isPaused || chunks.length < delaySeconds) return;
+
+            const targetIndex = chunks.length - 1 - delaySeconds;
+            if (targetIndex >= 0 && delayedVideo.paused) {
+                playChunk(targetIndex);
+            }
+        }
+
+        function playChunk(index) {
+            if (index < 0 || index >= chunks.length) return;
+            delayedVideo.src = chunks[index].url;
+            delayedVideo.play().catch(err => console.log("Play error: ", err));
+        }
+
+        // コントロール処理
+        btnPlayPause.addEventListener('click', () => {
+            if (isPaused) {
+                delayedVideo.play();
+                btnPlayPause.textContent = "一時停止";
+                isPaused = false;
+            } else {
+                delayedVideo.pause();
+                btnPlayPause.textContent = "再生";
+                isPaused = true;
+            }
+        });
+
+        btnPrev5.addEventListener('click', () => adjustPlaybackTime(-5));
+        btnNext5.addEventListener('click', () => adjustPlaybackTime(5));
+        btnPrev30.addEventListener('click', () => adjustPlaybackTime(-30));
+
+        btnStepPrev.addEventListener('click', () => {
+            delayedVideo.pause();
+            isPaused = true;
+            btnPlayPause.textContent = "再生";
+            delayedVideo.currentTime = Math.max(0, delayedVideo.currentTime - 0.033);
+        });
+
+        btnStepNext.addEventListener('click', () => {
+            delayedVideo.pause();
+            isPaused = true;
+            btnPlayPause.textContent = "再生";
+            delayedVideo.currentTime = Math.min(delayedVideo.duration || 0, delayedVideo.currentTime + 0.033);
+        });
+
+        btnLive.addEventListener('click', () => {
+            isPaused = false;
+            btnPlayPause.textContent = "一時停止";
+            const targetIdx = Math.max(0, chunks.length - 1 - delaySeconds);
+            playChunk(targetIdx);
+        });
+
+        function adjustPlaybackTime(seconds) {
+            const currentIdx = parseInt(timeSlider.value);
+            const newIdx = Math.max(0, Math.min(chunks.length - 1, currentIdx + seconds));
+            timeSlider.value = newIdx;
+            playChunk(newIdx);
+        }
+
+        // 遅延プリセット
+        document.getElementById('delayPreset5').addEventListener('click', () => setDelay(5));
+        document.getElementById('delayPreset10').addEventListener('click', () => setDelay(10));
+
+        function setDelay(sec) {
+            delaySeconds = sec;
+            currentDelayLabel.textContent = `遅延: ${sec}.0秒`;
+            document.getElementById('delayPreset5').classList.toggle('active', sec === 5);
+            document.getElementById('delayPreset10').classList.toggle('active', sec === 10);
+            btnLive.click();
+        }
+    </script>
+</body>
+</html>
